@@ -1,0 +1,37 @@
+@echo off
+setlocal
+
+title Lucas Gustavo
+echo Desenvolvido, Lucas Gustavo!
+
+set "ftp_url=ftp://arpoador.datasus.gov.br/siasus/BPA/"
+
+where curl >nul 2>nul
+if errorlevel 1 (
+    echo O comando curl nao foi encontrado. Por favor, instale o curl ou adicione-o ao PATH.
+    exit /b
+)
+
+curl -s "%ftp_url%" > "%TEMP%\ftp_file_list.txt"
+
+echo Arquivos disponiveis para download:
+type "%TEMP%\ftp_file_list.txt"
+
+set /p "filename=Digite o nome do arquivo que deseja baixar (inclua a extensao .exe se aplicavel): "
+
+set "file_url=%ftp_url%%filename%"
+cd "%USERPROFILE%\Desktop"
+
+echo Baixando %filename% para a area de trabalho...
+curl -O --progress-bar "%file_url%"
+
+if errorlevel 1 (
+    echo Ocorreu um erro ao baixar o arquivo.
+) else (
+    echo Download concluido com sucesso!
+)
+
+del "%TEMP%\ftp_file_list.txt"
+
+endlocal
+pause
